@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { marker } from './decision.js';
+	let decisionMode = false;
+	let lastDecisionChat = '';
+
 	import type { TerminalContext } from '$lib/types';
 	import { resolveLocalizedFunction } from '$lib/utils/localizedContent';
 	import { functions as localizedFunctions } from '$lib/stores';
@@ -152,6 +156,11 @@
 	export let statusHandler: Function = () => {};
 	export let forkHandler: Function = () => {};
 	export let chatId = '';
+	$: if (chatId !== lastDecisionChat) {
+		lastDecisionChat = chatId;
+		decisionMode = false;
+	}
+
 	export let terminalContext: TerminalContext | null = null;
 	export let contextUsage = null;
 	export let contextCompactionEnabled = false;
@@ -608,7 +617,7 @@
 	const createSkillHandler = async () => {
 		prompt = '/skills:create';
 		await tick();
-		dispatch('submit', prompt);
+		dispatch('submit', decisionMode && !prompt.startsWith(marker) ? marker + prompt : prompt);
 	};
 
 	const insertTextAtCursor = async (text: string) => {
@@ -1860,7 +1869,7 @@
 								focus({ preventScroll: true });
 
 								if ($settings?.speechAutoSend ?? false) {
-									dispatch('submit', prompt);
+									dispatch('submit', decisionMode && !prompt.startsWith(marker) ? marker + prompt : prompt);
 								}
 							}}
 						/>
@@ -1868,7 +1877,7 @@
 					<form
 						class="w-full flex flex-col gap-1.5 {recording ? 'hidden' : ''}"
 						on:submit|preventDefault={() => {
-							dispatch('submit', prompt);
+							dispatch('submit', decisionMode && !prompt.startsWith(marker) ? marker + prompt : prompt);
 						}}
 					>
 						<button
@@ -2276,7 +2285,7 @@
 																if (enterPressed) {
 																	e.preventDefault();
 																	if (prompt !== '' || files.length > 0) {
-																		dispatch('submit', prompt);
+																		dispatch('submit', decisionMode && !prompt.startsWith(marker) ? marker + prompt : prompt);
 																	}
 																}
 															}
@@ -2411,6 +2420,12 @@
 											<PlusAlt className="size-5" />
 										</button>
 									</InputMenu>
+									<button type="button" aria-pressed={decisionMode}
+										title={$i18n.language?.startsWith('fa') ? 'مقایسه گزینه‌ها در کارت تصمیم' : 'Compare options in a decision card'}
+										class="shrink-0 rounded-full px-2 py-1 text-xs border {decisionMode ? 'bg-teal-700 text-white' : 'hover:bg-gray-500/10'}"
+										on:click={() => (decisionMode = !decisionMode)}>
+										{$i18n.language?.startsWith('fa') ? 'تصمیم' : 'Decision'}
+									</button>
 
 									{#if showWebSearchButton || showImageGenerationButton || showCodeInterpreterButton || showToolsButton || showSkillsButton || (toggleFilters && toggleFilters.length > 0)}
 										<div
