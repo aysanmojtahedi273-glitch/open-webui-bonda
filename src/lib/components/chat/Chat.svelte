@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { marker as decisionMarker, instruction as decisionInstruction } from './decision.js';
 	import type { TerminalContext } from '$lib/types';
 	import { v4 as uuidv4 } from 'uuid';
 	import { toast } from 'svelte-sonner';
@@ -4213,6 +4214,13 @@
 				? { role: 'system', content: `${params?.system || $settings?.system || ''}` }
 				: undefined
 		].filter(Boolean);
+
+		if (typeof userMessage?.content === 'string' && userMessage.content.startsWith(decisionMarker)) {
+			messages = [{
+				role: 'system',
+				content: [messages[0]?.content, decisionInstruction].filter(Boolean).join('\n\n')
+			}];
+		}
 
 		if ($temporaryChatEnabled) {
 			messages = [
