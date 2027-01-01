@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { parseDecision, decisionCard } from '../../decision.js';
 	import { decode } from 'html-entities';
 	import { onMount, getContext } from 'svelte';
 	import type { Readable } from 'svelte/store';
@@ -206,7 +207,16 @@
 			/>
 		</svelte:element>
 	{:else if token.type === 'code'}
-		{#if markdown?.document || token.codeBlockStyle !== 'indented'}
+		{@const decision = !markdown?.document && token.lang === 'decision'}
+		{@const data = decision && done ? parseDecision(token.text) : null}
+		{#if decision && !done}
+			<p role="status">{$i18n.language?.startsWith('fa') ? 'در حال تهیه ماتریس…' : 'Preparing decision matrix…'}</p>
+		{:else if data}
+			{#key token.text + $i18n.language}
+				<div class="not-prose max-w-full min-w-0 rounded-2xl border p-4 my-3"
+					use:decisionCard={{ data, fa: $i18n.language?.startsWith('fa') }}></div>
+			{/key}
+		{:else if markdown?.document || token.codeBlockStyle !== 'indented'}
 			<CodeBlock
 				id={`${id}-${tokenIdx}`}
 				className={markdown?.document ? 'document-code-block' : ''}
