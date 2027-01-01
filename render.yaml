@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: decision-mode-demo
+    runtime: docker
+    repo: https://github.com/aysanmojtahedi273-glitch/open-webui-bonda
+    branch: feature/decision-mode
+    plan: free
+    dockerfilePath: ./Dockerfile.demo
+    autoDeployTrigger: "off"
+    healthCheckPath: /health
+    envVars:
+      - key: WEBUI_ADMIN_PASSWORD
+        generateValue: true
+      - key: WEBUI_SECRET_KEY
+        generateValue: true
+      - key: DEMO_GUEST_PASSWORD
+        generateValue: true
